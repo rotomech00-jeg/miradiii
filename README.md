@@ -1,10 +1,10 @@
 # Meridian Laundry Services Quotation System
 
-A static quotation builder with a Supabase/PostgreSQL backend, Vercel Functions, and a protected owner dashboard. The public quotation page remains at `/`; the private dashboard is at `/orders` and is not linked publicly.
+A static quotation builder that saves drafts and quotations in the browser. The public quotation page is at `/`. An optional owner dashboard at `/orders` uses the Supabase-backed API.
 
 ## Architecture
 
-- `index.html`, `styles.css`, `app.js`: framework-free public quotation interface.
+- `index.html`, `styles.css`, `app.js`: framework-free public quotation interface; quotations are stored in browser local storage and need no database or account.
 - `data/services.js`: single price-list source.
 - `api/index.js`: Vercel API gateway. It validates input, recalculates totals, checks authentication/roles, and uses the service role only on the server.
 - `orders/`: login and responsive owner dashboard. Supabase Auth sessions are sent to the API as bearer tokens.
@@ -53,6 +53,16 @@ Never place the service-role key in `app.js`, any `orders` file, or a `PUBLIC_`/
 
 To reset the owner password, use **Supabase Dashboard → Authentication → Users → Send password recovery**, or the configured Supabase recovery flow. Never edit a password in source files.
 
+## Run locally
+
+Install [Node.js](https://nodejs.org/) (npm is included), then run this from the project folder:
+
+```sh
+npm run dev
+```
+
+Open <http://localhost:3000>. This local preview uses Node's built-in static server; it does not require `npm install`, a Vercel login, environment variables, or a database. It serves the quotation builder, which stores quotes in the current browser's local storage. The optional `/orders` dashboard uses the separate Supabase API and is not available from this static preview.
+
 ## Vercel deployment
 
 1. Import this repository into the existing Vercel project.
@@ -62,15 +72,6 @@ To reset the owner password, use **Supabase Dashboard → Authentication → Use
 5. Verify `/`, `/orders/login`, `/orders`, and `/api/health`.
 6. Visit `/orders` in a private window: it must redirect to `/orders/login`. Sign in with an operator: admin APIs must return 403. Sign in with the owner: the dashboard should load.
 7. Browser refreshes work through the rewrites in `vercel.json`.
-
-Run locally with:
-
-```sh
-npm install
-npx vercel dev
-```
-
-Opening `index.html` directly still displays the UI, but database and authentication features require `vercel dev` or a deployment.
 
 ## Quotation persistence and events
 
